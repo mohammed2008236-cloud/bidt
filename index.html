@@ -1,0 +1,657 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<title>منصة محمد ابراهيم - BIDT</title>
+<meta name="claude:search" content="منصة مذاكرة BIDT بالعربي: محاضرات مقسمة على شهور لست مواد، شرح على سبورة بيضاء، واجب وامتحان بوقت، اختبار تحديد مستوى، ولوحة تحكم لصاحب المنصة.">
+<style id="css">
+:root{--bg:#FFF8E7;--brown:#2B1A0A;--gold:#D9A441;--card:#fffdf6;--line:#e9dcb8;--mute:#7a6a55;--ok:#2e7d46;--bad:#a93a2a;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--brown);font:16px/1.7 "Cairo","Segoe UI",Tahoma,sans-serif}
+#app{direction:rtl;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{margin:0 0 .5em;line-height:1.35}
+header,footer{background:var(--brown);color:#FFF8E7}
+header{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.logo{font-weight:800;color:var(--gold);white-space:nowrap}
+nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+nav button{background:none;border:0;color:inherit;font:inherit;padding:4px 12px;border-radius:8px;cursor:pointer}
+nav button.on{background:#4a3015;color:var(--gold)}
+.hside{justify-self:end;display:flex;gap:8px;align-items:center}
+main{flex:1;width:100%;max-width:1150px;margin:0 auto;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.btn{background:var(--gold);color:var(--brown);border:0;border-radius:10px;padding:9px 20px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:transparent;border:2px solid var(--gold);color:inherit}
+.btn.red{background:var(--bad);color:#fff}
+.btn.sm{padding:4px 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6b4a1a;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;min-width:0}
+.mute{color:var(--mute);font-size:14px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
+.hero h1{font-size:clamp(28px,4.6vw,50px)}
+.hero svg{width:100%;max-width:460px;justify-self:end}
+.subs{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.sub{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--gold);border-radius:14px;padding:16px 10px;cursor:pointer;font:inherit;color:inherit;direction:ltr;text-align:center;min-width:0}
+.sub b{display:block;font-size:16px;min-height:3.4em}
+.sub i{font-style:normal;font-size:30px;display:block;color:#9a6f1d;font-weight:800}
+.bar{height:10px;background:#efe3c2;border-radius:9px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--gold)}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.lec{display:flex;gap:10px;align-items:center;width:100%;text-align:right;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;font:inherit;color:inherit;cursor:pointer}
+.lec .n{width:30px;height:30px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-weight:800;flex:none}
+.lec.locked{opacity:.55;cursor:not-allowed}
+.lec.done .n{background:var(--ok);color:#fff}
+.lec .t{flex:1;min-width:0;direction:ltr;text-align:left}
+.board{max-width:760px;margin:0 auto;background:#fff;border:8px solid #cbb98d;border-radius:12px;width:100%;display:block}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:9px 12px;border:1px solid #cdbb8c;border-radius:9px;background:#fff;color:var(--brown)}
+input[type=radio]{width:auto}
+.form{max-width:440px;margin:0 auto}
+.err{color:var(--bad);font-weight:700;margin-top:8px}
+/* exam: English large on the left, Arabic tiny and faint at the far right */
+.q{direction:ltr;text-align:left;border-bottom:1px solid var(--line);padding:16px 0}
+.ql{display:grid;grid-template-columns:minmax(0,1fr) 130px;column-gap:48px;align-items:center}
+.ql .en{font:600 20px/1.6 "Segoe UI",Arial,sans-serif}
+.ql .ar{direction:rtl;text-align:right;font-size:9px;line-height:1.3;color:#2b1a0a;opacity:.22;user-select:none}
+.opt{display:flex;gap:10px;align-items:center;margin:0;font:400 19px/1.6 "Segoe UI",Arial,sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;margin-top:8px}
+.timer{position:sticky;top:env(safe-area-inset-top,0px);background:var(--brown);color:var(--gold);border-radius:10px;padding:8px 16px;font-weight:800;z-index:5;text-align:center}
+.score{font-size:56px;font-weight:800;text-align:center}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{background:#f3e7c5}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+footer{text-align:center;padding:22px 16px}
+footer button{margin-top:8px;background:none;border:1px solid #5d4526;color:#a8926c;border-radius:6px;font-family:inherit;font-size:12px;padding:3px 10px;cursor:pointer}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--brown);color:#fff;padding:10px 18px;border-radius:10px;z-index:20;max-width:90vw;direction:rtl}
+@media(max-width:1000px){.subs{grid-template-columns:repeat(3,1fr)}.months{grid-template-columns:1fr}}
+@media(max-width:700px){
+ header{grid-template-columns:1fr auto}nav{grid-column:1/-1;grid-row:2}
+ .hero{grid-template-columns:1fr}.hero svg{justify-self:center}
+ .subs{grid-template-columns:repeat(2,1fr)}
+ .ql{grid-template-columns:minmax(0,1fr) 62px;column-gap:14px}.ql .en{font-size:18px}.ql .ar{font-size:8px}.opt{font-size:17px}
+}
+</style>
+<div id="app" dir="rtl"></div>
+<script id="data" type="application/json">null</script>
+<script id="main">
+"use strict";
+/* ===== إعدادات ===== */
+const FIREBASE = {
+  apiKey: "AIzaSyCoH9w_OYfd5IvkuGI1w_gykF0-mTKie_c",
+  authDomain: "bidt-mohamed.firebaseapp.com",
+  projectId: "bidt-mohamed",
+  storageBucket: "bidt-mohamed.firebasestorage.app",
+  messagingSenderId: "901461680486",
+  appId: "1:901461680486:web:161cced72f822ebec4e8a7"
+};
+const CLOUD = { name: "avrw8twe", preset: "aebhy2ho" }; // رفع الفيديو على Cloudinary
+const ADMIN_EMAIL = "mohamed@bidt-admin.local";
+const SHARE_URL = "";
+
+/* ===== أدوات ===== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
+const SS = { get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+async function sha(t) { try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bidt:" + t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } catch { let h = 5381; for (const c of "bidt:" + t) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return "w" + h.toString(16); } }
+function toast(m) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status"); document.body.append(t); } t.textContent = m; clearTimeout(t._h); t._h = setTimeout(() => t.remove(), 3500); }
+const mins = s => Math.round(s / 60);
+const minWord = n => n + (n >= 3 && n <= 10 ? " دقايق" : " دقيقة");
+const dur = s => s < 60 ? Math.round(s) + " ثانية" : s < 3600 ? minWord(mins(s)) : Math.floor(s / 3600) + " س " + mins(s % 3600) + " د";
+const when = t => new Date(t).toLocaleString("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+const MONTHS = ["الشهر الأول", "الشهر الثاني", "الشهر الثالث"];
+const monthName = i => MONTHS[i] || "الشهر " + (i + 1);
+
+/* ===== المحتوى التجريبي: term|مصطلح|definition|تعريف ===== */
+const BANK = {
+Accounting: `Asset|أصل|A resource owned by a business|مورد تملكه المنشأة
+Liability|التزام|An amount a business owes to others|مبلغ على المنشأة للغير
+Equity|حقوق الملكية|The owners' claim after debts are paid|حق الملاك بعد سداد الديون
+Revenue|إيراد|Income earned from selling goods or services|دخل من بيع السلع أو الخدمات
+Expense|مصروف|A cost used up to earn income|تكلفة استُهلكت لتحقيق الدخل
+Journal|دفتر اليومية|The book where transactions are first recorded|دفتر التسجيل الأول للعمليات
+Ledger|دفتر الأستاذ|The book that groups entries by account|دفتر يجمع القيود حسب الحساب
+Debit|مدين|An entry on the left side of an account|قيد في الطرف الأيسر للحساب بالنظام الإنجليزي
+Credit|دائن|An entry on the right side of an account|قيد في الطرف الأيمن للحساب بالنظام الإنجليزي
+Trial Balance|ميزان المراجعة|A list of balances used to check totals match|قائمة أرصدة للتأكد من تساوي الطرفين
+Balance Sheet|الميزانية|A statement of assets, liabilities and equity at a date|قائمة المركز المالي في تاريخ معين
+Income Statement|قائمة الدخل|A statement of revenues and expenses for a period|قائمة الإيرادات والمصروفات عن فترة
+Depreciation|الإهلاك|Spreading the cost of a fixed asset over its life|توزيع تكلفة الأصل على عمره
+Inventory|المخزون|Goods held for sale|بضاعة محتفظ بها للبيع
+Accounts Payable|الدائنون|Money owed to suppliers|مبالغ مستحقة للموردين`,
+Economics: `Scarcity|الندرة|Limited resources facing unlimited wants|موارد محدودة أمام رغبات غير محدودة
+Opportunity Cost|تكلفة الفرصة البديلة|The value of the best choice you give up|قيمة أفضل بديل تخليت عنه
+Demand|الطلب|The quantity buyers are willing and able to buy|الكمية التي يرغب المشترون ويقدرون على شرائها
+Supply|العرض|The quantity sellers are willing to sell|الكمية التي يرغب البائعون في بيعها
+Equilibrium|التوازن|The price where quantity demanded equals quantity supplied|السعر الذي يتساوى عنده الطلب والعرض
+Inflation|التضخم|A general rise in prices over time|ارتفاع عام في الأسعار
+GDP|الناتج المحلي الإجمالي|The value of final goods and services produced in a country|قيمة الإنتاج النهائي داخل الدولة
+Elasticity|المرونة|How strongly quantity responds to a change in price|مدى استجابة الكمية لتغير السعر
+Monopoly|الاحتكار|A market with only one seller|سوق به بائع واحد
+Utility|المنفعة|The satisfaction from consuming a good|الإشباع من استهلاك السلعة
+Unemployment|البطالة|People seeking work who cannot find it|باحثون عن عمل لا يجدونه
+Fiscal Policy|السياسة المالية|Government use of spending and taxes|استخدام الحكومة للإنفاق والضرائب
+Monetary Policy|السياسة النقدية|Central bank control of money and interest rates|تحكم البنك المركزي في النقود والفائدة
+Market|السوق|Where buyers and sellers exchange goods|مكان تبادل البائعين والمشترين
+Profit|الربح|Total revenue minus total cost|الإيراد الكلي ناقص التكلفة الكلية`,
+"Academic Writing": `Thesis Statement|جملة الأطروحة|A sentence stating the main argument of an essay|جملة تعرض الفكرة الرئيسية للمقال
+Topic Sentence|الجملة الرئيسية|The sentence that introduces a paragraph's idea|جملة تقدم فكرة الفقرة
+Paragraph|فقرة|A group of sentences about one idea|مجموعة جمل عن فكرة واحدة
+Introduction|المقدمة|The opening part that presents the subject|الجزء الافتتاحي الذي يقدم الموضوع
+Conclusion|الخاتمة|The closing part that sums up the argument|الجزء الختامي الذي يلخص الفكرة
+Citation|التوثيق|A reference to the source of an idea|إشارة لمصدر الفكرة
+Plagiarism|السرقة العلمية|Using others' work without credit|استخدام عمل الغير دون نسبته
+Paraphrase|إعادة الصياغة|Restating an idea in your own words|التعبير عن الفكرة بأسلوبك
+Summary|الملخص|A short version of the main points|نسخة قصيرة من النقاط الأساسية
+Evidence|الدليل|Facts that support a claim|حقائق تدعم الادعاء
+Coherence|الترابط المنطقي|Ideas flowing in a clear logical order|تسلسل الأفكار بوضوح
+Draft|المسودة|An early version of a text|نسخة أولية من النص
+Proofreading|التدقيق|Checking for spelling and grammar errors|مراجعة الإملاء والقواعد
+Outline|المخطط|A plan of the main points before writing|خطة النقاط قبل الكتابة
+Reference List|قائمة المراجع|The list of all sources at the end|قائمة المصادر في النهاية`,
+IT: `Hardware|المكونات المادية|The physical parts of a computer|الأجزاء الملموسة للحاسب
+Software|البرمجيات|Programs that run on a computer|البرامج التي تعمل على الحاسب
+Network|شبكة|Connected devices that share data|أجهزة متصلة تتبادل البيانات
+Server|خادم|A computer that provides services to others|حاسب يقدم خدمات لغيره
+Database|قاعدة بيانات|An organized collection of data|مجموعة بيانات منظمة
+Algorithm|خوارزمية|A step by step method to solve a problem|خطوات مرتبة لحل مشكلة
+Operating System|نظام التشغيل|Software that manages the computer's resources|برنامج يدير موارد الحاسب
+CPU|المعالج|The part that executes instructions|الجزء الذي ينفذ التعليمات
+RAM|الذاكرة العشوائية|Temporary memory used while programs run|ذاكرة مؤقتة أثناء التشغيل
+Firewall|الجدار الناري|A system that filters network traffic|نظام يفلتر حركة الشبكة
+Cloud Computing|الحوسبة السحابية|Using computing services over the internet|استخدام خدمات الحوسبة عبر الإنترنت
+Encryption|التشفير|Turning data into a secret code|تحويل البيانات لرمز سري
+Browser|المتصفح|A program used to view web pages|برنامج لعرض صفحات الويب
+IP Address|عنوان IP|A number that identifies a device on a network|رقم يعرف الجهاز على الشبكة
+Backup|نسخة احتياطية|A copy of data kept for recovery|نسخة من البيانات للاسترجاع`,
+"Computer Skills": `Desktop|سطح المكتب|The main screen after the computer starts|الشاشة الرئيسية بعد التشغيل
+Folder|مجلد|A container used to organize files|حاوية لتنظيم الملفات
+File Extension|امتداد الملف|The letters after the dot showing the file type|الحروف بعد النقطة تدل على النوع
+Shortcut|اختصار|A quick link to a file or program|رابط سريع لملف أو برنامج
+Copy|نسخ|Making a duplicate and keeping the original|عمل نسخة مع بقاء الأصل
+Cut|قص|Moving an item to the clipboard from its place|نقل العنصر من مكانه للحافظة
+Spreadsheet|جدول بيانات|A grid of rows and columns for calculations|شبكة صفوف وأعمدة للحسابات
+Cell|خلية|The box where a row meets a column|تقاطع الصف مع العمود
+Formula|معادلة|An expression that calculates a value in a sheet|تعبير يحسب قيمة في الجدول
+Slide|شريحة|One page of a presentation|صفحة في العرض التقديمي
+Word Processor|معالج النصوص|A program for writing and formatting documents|برنامج لكتابة وتنسيق المستندات
+Attachment|مرفق|A file sent with an email|ملف مرسل مع البريد
+Download|تنزيل|Getting a file from the internet to your device|نقل ملف من الإنترنت لجهازك
+Upload|رفع|Sending a file from your device to the internet|إرسال ملف من جهازك للإنترنت
+Password|كلمة المرور|A secret word that protects an account|كلمة سرية تحمي الحساب`,
+Math: `Function|دالة|A rule giving exactly one output for each input|قاعدة تعطي ناتجا واحدا لكل مدخل
+Domain|المجال|The set of all allowed inputs|مجموعة المدخلات المسموحة
+Range|المدى|The set of all outputs of a function|مجموعة نواتج الدالة
+Limit|النهاية|The value a function approaches|القيمة التي تقترب منها الدالة
+Derivative|المشتقة|The rate of change of a function|معدل تغير الدالة
+Integral|التكامل|The accumulated area under a curve|المساحة المتراكمة تحت المنحنى
+Matrix|مصفوفة|A rectangular array of numbers|ترتيب مستطيل من الأعداد
+Variable|متغير|A symbol standing for an unknown value|رمز يمثل قيمة مجهولة
+Equation|معادلة|A statement that two expressions are equal|عبارة تساوي بين مقدارين
+Slope|الميل|The steepness of a line|مقدار انحدار الخط
+Set|مجموعة|A collection of distinct objects|تجمع عناصر متمايزة
+Probability|الاحتمال|A number from 0 to 1 showing how likely an event is|رقم من 0 إلى 1 لفرصة الحدث
+Mean|المتوسط|The sum of values divided by their count|مجموع القيم على عددها
+Median|الوسيط|The middle value of ordered data|القيمة الوسطى بعد الترتيب
+Logarithm|اللوغاريتم|The exponent needed to reach a number|الأس اللازم للوصول لعدد`
+};
+const terms = n => BANK[n] ? BANK[n].split("\n").map(l => { const [en, ar, d, da] = l.split("|"); return { en, ar, d, da }; }) : [];
+/* ترتيب ثابت للاختيارات عشان الأسئلة متتغيرش */
+function mcq(list, i, k) {
+  const t = list[i % list.length];
+  const o = [0, 4, 7, 11].map(x => list[(i + x) % list.length]);
+  const s = (i + k) % 4, r = o.slice(s).concat(o.slice(0, s));
+  return { q: "Which term means: “" + t.d + "”?", qa: "أي مصطلح معناه: " + t.da + "؟", o: r.map(x => x.en), oa: r.map(x => x.ar), c: r.indexOf(t) };
+}
+function seedContent() {
+  return { v: 1, adminHash: "", subjects: Object.keys(BANK).map((name, s) => ({ id: "s" + s, name, months: [0, 1, 2].map(m => ({ id: "s" + s + "m" + m, lectures: [0, 1, 2, 3, 4].map(n => ({ id: "s" + s + "m" + m + "l" + n, seed: m * 5 + n })) })) })) };
+}
+/* المحاضرة التجريبية بتتولد وقت العرض، والمعدلة بتتخزن كاملة */
+function full(sub, l) {
+  if (l.seed == null) return l;
+  const list = terms(sub.name), i = l.seed, five = [0, 1, 2, 3, 4].map(k => list[(i + k) % list.length]);
+  return { id: l.id, title: list[i % list.length].en + " (مثال تجريبي)", yt: "", pdf: "", mins: 20, words: five.map(t => [t.en, t.ar]),
+    hw: five.map((t, k) => k % 2 ? { q: "Write the English term: " + t.d, a: t.en } : { q: "اكتب المصطلح الإنجليزي لكلمة: " + t.ar, a: t.en }),
+    exam: five.map((_, k) => mcq(list, i + k, k)) };
+}
+
+/* ===== التخزين: Firebase أو نشر الصفحة أو الجهاز ===== */
+let C, ME = null, isAdmin = false, fb = null, art = null, dl = null, readOnly = false;
+const embedded = JSON.parse($("#data").textContent);
+C = embedded || seedContent();
+
+function pageHTML(content) {
+  const j = JSON.stringify(content).replace(/</g, "\\u003c");
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' +
+    "<title>منصة محمد ابراهيم - BIDT</title>\n<style id=\"css\">" + $("#css").textContent + "</style>\n<div id=\"app\" dir=\"rtl\"></div>\n<script id=\"data\" type=\"application/json\">" + j + "<\/script>\n<script id=\"main\">" + $("#main").textContent + "<\/script></body></html>";
+}
+const idOf = phone => phone + "@bidt-students.local";
+const fbStore = () => fb.firestore();
+async function saveContent(next) {
+  next.v = (next.v || 0) + 1;
+  if (fb) { await fbStore().doc("content/main").set({ json: JSON.stringify(next) }); C = next; return "اتحفظ وظهر لكل صحابك"; }
+  if (art) {
+    try { SS.set("bidt_route", route); await art.publish(pageHTML(next)); C = next; return "اتنشر لكل اللي فاتحين اللينك"; }
+    catch (e) {
+      if (e.code === "not_writer" || e.code === "not_granted") { readOnly = true; throw new Error("الحساب ده مش صاحب المنصة، فمينفعش يعدل"); }
+      if (e.code === "conflict") throw new Error("في نسخة أحدث، استنى الصفحة تتحمل وجرب تاني");
+      if (e.code === "too_large") throw new Error("الملفات كبرت أوي، صغر أو امسح PDF");
+      throw new Error("النشر فشل (" + e.code + ")");
+    }
+  }
+  if (!LS.set("bidt_content", next)) throw new Error("مساحة المتصفح مليانة");
+  C = next; return "اتحفظ على الجهاز ده بس";
+}
+
+const blankUser = o => ({ progress: {}, place: {}, log: [], total: 0, ...o });
+async function register(d) {
+  if (fb) { const r = await fb.auth().createUserWithEmailAndPassword(idOf(d.phone), d.pass); isAdmin = false; ME = blankUser({ id: r.user.uid, name: d.name, phone: d.phone, uni: d.uni }); }
+  else {
+    const all = LS.get("bidt_users", {});
+    if (all[d.phone]) throw new Error("الرقم ده متسجل قبل كده");
+    ME = blankUser({ id: d.phone, name: d.name, phone: d.phone, uni: d.uni, hash: await sha(d.pass) });
+  }
+  startSession(); await saveMe();
+}
+async function login(phone, pass) {
+  if (fb) { const r = await fb.auth().signInWithEmailAndPassword(idOf(phone), pass); const s = await fbStore().doc("users/" + r.user.uid).get(); isAdmin = false; ME = blankUser({ id: r.user.uid, phone, name: phone, uni: "", ...s.data() }); }
+  else { const u = LS.get("bidt_users", {})[phone]; if (!u || u.hash !== await sha(pass)) throw new Error("الرقم أو كلمة السر غلط"); ME = blankUser(u); LS.set("bidt_current", phone); }
+  startSession(); await saveMe();
+}
+function startSession() { ME.log.push(Date.now()); ME.log = ME.log.slice(-30); if (!fb) LS.set("bidt_current", ME.id); }
+async function saveMe() {
+  if (!ME) return;
+  if (fb) { try { await fbStore().doc("users/" + ME.id).set(ME); const s = stats(ME); await fbStore().doc("board/" + ME.id).set({ name: ME.name, done: s.done, best: s.best, avg: s.avg }); } catch { toast("الحفظ على السيرفر فشل، راجع النت"); } }
+  else { const all = LS.get("bidt_users", {}); all[ME.id] = ME; if (!LS.set("bidt_users", all)) toast("المتصفح مانع الحفظ"); }
+}
+async function logout() { await saveMe(); ME = null; LS.set("bidt_current", null); if (fb) fb.auth().signOut(); go("home"); }
+function stats(u) {
+  const p = Object.values(u.progress || {}), sc = p.filter(x => x.best != null).map(x => x.best);
+  return { done: p.filter(x => x.done).length, best: sc.length ? Math.max(...sc) : 0, avg: sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : 0 };
+}
+
+/* ===== المنطق ===== */
+const flat = sub => sub.months.flatMap(m => m.lectures);
+function unlocked(sub, id) {
+  const a = flat(sub), i = a.findIndex(l => l.id === id), p = ME?.progress || {};
+  return i === 0 || !!p[id]?.done || (i > 0 && !!p[a[i - 1].id]?.done);
+}
+const subPct = sub => { const a = flat(sub); return a.length ? Math.round(a.filter(l => ME?.progress[l.id]?.done).length / a.length * 100) : 0; };
+const level = p => p < 40 ? "مبتدئ" : p < 65 ? "متوسط" : p < 85 ? "متقدم" : "ممتاز";
+function timing(spent, need, done) {
+  const need_s = need * 60;
+  if (done) { const d = mins(need_s - spent); return d >= 0 ? `<span class="ok">عاش خلصت قبل الوقت بـ ${minWord(d)}</span>` : `<span class="bad">اتأخرت ${minWord(-d)} شد حيلك</span>`; }
+  return spent > need_s ? `<span class="bad">اتأخرت ${minWord(Math.max(1, mins(spent - need_s)))} شد حيلك</span>` : "فاضل " + dur(need_s - spent);
+}
+
+/* ===== الواجهة ===== */
+let route = SS.get("bidt_route") || { page: "home" }, quiz = null, anim = 0;
+function go(page, o = {}) { if (quiz && !quiz.over) { toast("الامتحان اتلغى"); } endQuiz(); route = { page, ...o }; SS.set("bidt_route", route); render(); window.scrollTo(0, 0); }
+function endQuiz() { if (quiz) clearInterval(quiz.tick); quiz = null; }
+const need = () => { if (ME) return false; toast("سجل دخولك الأول"); go("login"); return true; };
+const findSub = id => C.subjects.find(s => s.id === id);
+
+function shell(body) {
+  const tab = (p, t) => `<button data-act="go" data-p="${p}" class="${route.page === p ? "on" : ""}">${t}</button>`;
+  return `<header><div class="logo">BIDT - محمد ابراهيم</div><nav>${tab("home", "الرئيسية")}${tab("subjects", "المواد")}${tab("level", "مستوايا")}${tab("friends", "صحابي")}</nav>
+  <div class="hside">${ME ? `<span class="mute" style="color:#e8d6b0">${esc(ME.name.split(" ")[0])}</span><button class="btn sm" data-act="logout">خروج</button>` : `<button class="btn sm" data-act="go" data-p="login">تسجيل دخول</button>`}</div></header>
+  <main>${body}</main>
+  <footer><div style="font-weight:800;color:#D9A441">منصة محمد ابراهيم - BIDT</div><div>© 2026 Mohamed Ibrahim</div><button data-act="go" data-p="admin">دخول الأدمن</button></footer>`;
+}
+const ART = `<svg viewBox="0 0 400 320" role="img" aria-label="شاب بيذاكر"><circle cx="200" cy="155" r="145" fill="#f4e4b8"/>
+<path d="M125 270q0-105 75-105t75 105z" fill="#5a3a18"/><rect x="185" y="135" width="30" height="40" rx="12" fill="#e0ab7c"/><circle cx="200" cy="112" r="45" fill="#eab98b"/>
+<path d="M154 108q-2-55 48-55 50 0 45 57-12-27-33-33-22 20-60 31z" fill="#2B1A0A"/>
+<g fill="none" stroke="#2B1A0A" stroke-width="3"><circle cx="182" cy="116" r="11"/><circle cx="218" cy="116" r="11"/><path d="M193 116h14M188 138q12 9 24 0"/></g>
+<rect x="55" y="262" width="290" height="14" rx="5" fill="#2B1A0A"/><path d="M80 276v35M320 276v35" stroke="#2B1A0A" stroke-width="10"/>
+<path d="M135 262l12-38 53 12 53-12 12 38z" fill="#fff" stroke="#2B1A0A" stroke-width="3"/><path d="M200 236v26" stroke="#2B1A0A" stroke-width="3"/>
+<g stroke="#eab98b" stroke-width="15" stroke-linecap="round"><path d="M135 225l28 27M265 225l-28 27"/></g>
+<rect x="290" y="232" width="34" height="30" rx="5" fill="#D9A441"/><path d="M75 262v-60l35-14" fill="none" stroke="#2B1A0A" stroke-width="6"/><path d="M100 172l30 14-20 22z" fill="#D9A441"/></svg>`;
+
+const V = {
+home: () => `<div class="hero"><div><h1>اهلا بيك في منصة محمد ابراهيم</h1><p style="font-size:18px">منصة مذاكرة BIDT - ذاكر صح، خلص بدري، وادخل الامتحان وانت جاهز</p>
+ <div class="row"><button class="btn" data-act="go" data-p="register">سجل الآن</button><button class="btn alt" data-act="go" data-p="login">سجل دخول</button></div></div>${ART}</div>`,
+register: () => `<div class="card form"><h2>اعمل حسابك</h2><form data-form="register">
+ <label for="n">الاسم الثلاثي</label><input id="n" name="name" required autocomplete="name">
+ <label for="ph">رقم الهاتف</label><input id="ph" name="phone" required inputmode="tel" dir="ltr">
+ <label for="un">الجامعة</label><input id="un" name="uni" required>
+ <label>الفرقة</label><input value="الأولى" disabled><label>البرنامج</label><input value="BIDT" disabled>
+ <label for="pw">كلمة السر (6 حروف على الأقل)</label><input id="pw" name="pass" type="password" required minlength="6">
+ <div class="err"></div><p><button class="btn">اعمل حساب</button></p></form></div>`,
+login: () => `<div class="card form"><h2>تسجيل دخول</h2><form data-form="login">
+ <label for="ph">رقم الهاتف</label><input id="ph" name="phone" required inputmode="tel" dir="ltr">
+ <label for="pw">كلمة السر</label><input id="pw" name="pass" type="password" required>
+ <div class="err"></div><p class="row"><button class="btn">دخول</button><button type="button" class="btn alt" data-act="go" data-p="register">اعمل حساب</button></p></form></div>`,
+subjects: () => `<h2>المواد</h2><div class="subs">${C.subjects.map((s, i) => `<button class="sub" data-act="go" data-p="subject" data-s="${s.id}"><i>${i + 1}</i><b>${esc(s.name)}</b><div class="bar"><span style="width:${subPct(s)}%"></span></div><small>${subPct(s)}%</small></button>`).join("")}</div>`,
+subject: () => { const s = findSub(route.s); if (!s) return V.subjects();
+ return `<div class="row"><button class="btn sm alt" data-act="go" data-p="subjects">رجوع</button><h2 style="margin:0" dir="ltr">${esc(s.name)}</h2></div><p class="mute">كل محاضرة بتتفتح لما تخلص واجب اللي قبلها وتعدي امتحانها (60% أو أكتر).</p>
+ <div class="months">${s.months.map((m, mi) => `<section class="card"><h3>${monthName(mi)}</h3>${m.lectures.map((l, i) => { const f = full(s, l), done = ME?.progress[l.id]?.done, open = unlocked(s, l.id);
+  return `<button class="lec ${done ? "done" : ""} ${open ? "" : "locked"}" data-act="open" data-s="${s.id}" data-l="${l.id}" data-open="${open ? 1 : 0}"><span class="n">${i + 1}</span><span class="t">${esc(f.title)}</span><span>${open ? (done ? "✓" : "▶") : "🔒"}</span></button>`; }).join("") || `<p class="mute">لسه مفيش محاضرات</p>`}</section>`).join("")}</div>`; },
+lecture: () => { const s = findSub(route.s), raw = s && flat(s).find(l => l.id === route.l); if (!raw || !ME || !unlocked(s, raw.id)) return V.subjects();
+ const l = full(s, raw), p = ME.progress[l.id] || {};
+ const yt = ytId(l.yt);
+ return `<div class="row"><button class="btn sm alt" data-act="go" data-p="subject" data-s="${s.id}">رجوع</button><h2 style="margin:0" dir="ltr">${esc(l.title)}</h2></div>
+ <p class="mute">الوقت المطلوب ${minWord(l.mins)} - قعدت <span id="spent">${dur(p.spent || 0)}</span></p>
+ <div class="card"><h3>فيديو الشرح</h3>${yt ? (fb ? `<iframe style="width:100%;aspect-ratio:16/9;border:0" src="https://www.youtube.com/embed/${yt}" allowfullscreen title="video"></iframe>` : "") + `<p><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${yt}">شغل الفيديو على يوتيوب</a></p>` : ""}
+ ${/^https:\/\//.test(l.video || "") ? `<video controls playsinline preload="metadata" style="width:100%;max-height:70vh;background:#000;border-radius:12px" src="${esc(l.video)}"></video>` : ""}
+ ${l.words.length ? `<canvas class="board" id="board" width="800" height="450" aria-label="${esc(l.words.map(w => w.join(" ")).join("، "))}"></canvas><div class="row" style="margin-top:8px"><button class="btn sm" data-act="replay">عيد الشرح</button><button class="btn sm alt" data-act="pause">وقف / كمل</button></div>` : ""}</div>
+ <p><button class="btn" data-act="pdf">تحميل PDF الشرح</button></p>
+ <div class="card"><h3>الواجب ${p.hwDone ? '<span class="ok">✓ اتسلم</span>' : ""}</h3><form data-form="hw">${l.hw.map((h, i) => `<label for="h${i}" dir="auto">${i + 1}. ${esc(h.q)}</label><input id="h${i}" name="h${i}" dir="auto" value="${esc(p.hw?.[i] || "")}" required>${p.hwDone && h.a ? `<div class="mute" dir="auto">الإجابة: ${esc(h.a)}</div>` : ""}`).join("")}<p><button class="btn">سلم الواجب</button></p></form></div>
+ <div class="card" id="examBox"><h3>امتحان المحاضرة</h3><p>${l.exam.length} أسئلة MCQ في ${minWord(Math.max(1, l.exam.length))}. النجاح من 60%.${p.best != null ? ` أعلى نتيجة ليك <b>${p.best}%</b>` : ""}</p>
+ <button class="btn" data-act="exam" ${p.hwDone ? "" : "disabled"}>${p.hwDone ? "ابدأ الامتحان" : "سلم الواجب الأول"}</button></div>`; },
+level: () => { if (!ME) return gate();
+ const rows = C.subjects.flatMap(s => flat(s).filter(l => ME.progress[l.id]).map(l => { const p = ME.progress[l.id], f = full(s, l);
+  return `<tr><td>${p.first ? when(p.first) : "-"}</td><td dir="ltr">${esc(s.name)}</td><td dir="ltr">${esc(f.title)}</td><td>${minWord(f.mins)}</td><td>${dur(p.spent || 0)}</td><td>${p.done ? "خلصت" : "لسه"}</td><td>${timing(p.spent || 0, f.mins, p.done)}</td></tr>`; }));
+ return `<h2>مستوايا</h2><div class="card"><div>فتحت دلوقتي: <b>${when(ME.log.at(-1) || Date.now())}</b></div><div>إجمالي الوقت على المنصة: <b id="total">${dur(ME.total)}</b></div>
+ <details><summary>آخر مرات الدخول</summary>${ME.log.slice().reverse().slice(0, 10).map(t => `<div class="mute">${when(t)}</div>`).join("")}</details></div>
+ <div class="card"><h3>المواد</h3>${C.subjects.map(s => { const pl = ME.place[s.id]; return `<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><b dir="ltr">${esc(s.name)}</b><span>${pl != null ? `${level(pl)} - ${pl}%` : "لسه متحددش"}</span></div><div class="bar"><span style="width:${subPct(s)}%"></span></div><div class="row" style="justify-content:space-between"><small>خلصت ${subPct(s)}% من المحاضرات</small>${terms(s.name).length >= 10 ? `<button class="btn sm" data-act="place" data-s="${s.id}">اختبار تحديد المستوى</button>` : ""}</div></div>`; }).join("")}</div>
+ <div class="card"><h3>سجل المذاكرة</h3>${rows.length ? `<div class="tw"><table><tr><th>اليوم</th><th>المادة</th><th>الدرس</th><th>الوقت المطلوب</th><th>قعدت</th><th>الحالة</th><th>فاضل قد ايه</th></tr>${rows.join("")}</table></div>` : `<p class="mute">افتح أول محاضرة وهتظهر هنا.</p>`}</div>`; },
+quiz: () => quiz ? quizView() : V.subjects(),
+friends: () => `<h2>صحابي</h2><div class="card"><p>ابعت اللينك ده لصحابك على واتساب:</p><input id="link" readonly dir="ltr" value="${esc(SHARE_URL || location.href)}"><p><button class="btn" data-act="copy">انسخ لينك الدعوة</button></p></div>
+ <div class="card"><h3>ترتيب صحابي</h3><div id="rank">بيحمل...</div>${fb ? "" : `<p class="mute">النسخة دي بتعرض الحسابات المسجلة على الجهاز ده بس.</p>`}</div>`,
+admin: () => isAdmin ? adminView() : `<div class="card form"><h2>دخول الأدمن</h2><form data-form="admin"><label for="au">اسم المستخدم</label><input id="au" name="user" required dir="ltr"><label for="ap">كلمة السر</label><input id="ap" name="pass" type="password" required dir="ltr"><div class="err"></div><p><button class="btn">دخول</button></p></form></div>`
+};
+const gate = () => `<div class="card form"><p>سجل دخولك عشان تشوف الصفحة دي.</p><button class="btn" data-act="go" data-p="login">تسجيل دخول</button></div>`;
+function render() {
+  cancelAnimationFrame(anim);
+  $("#app").innerHTML = shell((V[route.page] || V.home)());
+  if (route.page === "lecture" && $("#board")) startBoard();
+  if (route.page === "friends") loadRank();
+  if (route.page === "admin" && isAdmin) adminAfter();
+}
+const ytId = u => (String(u || "").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
+
+/* ===== السبورة البيضاء ===== */
+let board = null;
+function startBoard() {
+  const s = findSub(route.s), l = full(s, flat(s).find(x => x.id === route.l));
+  board = { words: l.words, t: matchMedia("(prefers-reduced-motion: reduce)").matches ? 3.4 : 0, last: 0, paused: false };
+  const cv = $("#board"), g = cv.getContext("2d");
+  const frame = now => {
+    if (!cv.isConnected) return;
+    if (!board.paused && board.last) board.t += Math.min(.1, (now - board.last) / 1000);
+    board.last = now;
+    const i = Math.min(board.words.length - 1, Math.floor(board.t / 5)), t = i === board.words.length - 1 ? Math.min(4.9, board.t - i * 5) : board.t - i * 5;
+    const [en, ar] = board.words[i];
+    g.fillStyle = "#fff"; g.fillRect(0, 0, 800, 450);
+    g.fillStyle = "#999"; g.font = "18px sans-serif"; g.textAlign = "left"; g.direction = "ltr"; g.fillText((i + 1) + " / " + board.words.length, 20, 30);
+    const line = (text, y, size, from, len, rtl) => {
+      g.font = `700 ${size}px "Segoe UI",Arial,sans-serif`;
+      while (g.measureText(text).width > 720 && size > 20) g.font = `700 ${size -= 4}px "Segoe UI",Arial,sans-serif`;
+      const w = g.measureText(text).width, k = Math.max(0, Math.min(1, (t - from) / len)), x = 400 - w / 2;
+      g.save(); g.beginPath(); g.rect(rtl ? x + w * (1 - k) - 2 : x - 2, y - size, w * k + 4, size * 1.5); g.clip();
+      g.fillStyle = "#111"; g.direction = rtl ? "rtl" : "ltr"; g.textAlign = "center"; g.fillText(text, 400, y); g.restore();
+      return k > 0 && k < 1 ? [rtl ? x + w * (1 - k) : x + w * k, y - size / 4 + Math.sin(t * 22) * size / 6] : null;
+    };
+    const a = line(en, 180, 72, .2, 1.6, false), b = line(ar, 310, 48, 2, 1.3, true), p = a || b;
+    if (t > 1.9) { g.strokeStyle = "#D9A441"; g.lineWidth = 5; g.beginPath(); g.moveTo(250, 220); g.lineTo(550, 220); g.stroke(); }
+    if (p) hand(g, p[0], p[1]);
+    anim = requestAnimationFrame(frame);
+  };
+  anim = requestAnimationFrame(frame);
+}
+function hand(g, x, y) {
+  g.save(); g.translate(x, y); g.rotate(-.6);
+  g.fillStyle = "#222"; g.beginPath(); g.moveTo(0, 0); g.lineTo(9, 16); g.lineTo(-9, 16); g.fill();
+  g.fillStyle = "#D9A441"; g.fillRect(-9, 16, 18, 90);
+  g.fillStyle = "#e6b184"; g.beginPath(); g.ellipse(12, 72, 26, 36, .2, 0, 7); g.fill();
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(-8, 56 + i * 17, 20, 8, -.3, 0, 7); g.fill(); }
+  g.fillStyle = "#2B1A0A"; g.fillRect(-4, 100, 48, 120); g.restore();
+}
+
+/* ===== PDF ===== */
+function makePDF(l, subject) {
+  const lines = [[subject + " - " + l.title, 40, 1], ["المصطلحات", 30, 1], ...l.words.map(w => [w[0] + "  =  " + w[1], 26]), ["الواجب", 30, 1], ...l.hw.map((h, i) => [(i + 1) + ") " + h.q, 22])];
+  const cv = document.createElement("canvas"); cv.width = 1240; cv.height = 1754; const g = cv.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, 1240, 1754); g.fillStyle = "#2B1A0A"; g.textAlign = "center";
+  let y = 110;
+  for (const [text, size, b] of lines) {
+    g.font = `${b ? 700 : 400} ${size}px "Segoe UI",Arial,sans-serif`; g.direction = /^[\d)( ]*[\u0600-\u06FF]/.test(text) ? "rtl" : "ltr";
+    let row = ""; const rows = [];
+    for (const w of text.split(" ")) { if (row && g.measureText(row + " " + w).width > 1080) { rows.push(row); row = w; } else row = row ? row + " " + w : w; }
+    rows.push(row);
+    for (const r of rows) { g.fillText(r, 620, y); y += size * 1.8; }
+    y += 10;
+  }
+  const jpg = atob(cv.toDataURL("image/jpeg", .85).split(",")[1]);
+  const draw = "q 595 0 0 842 0 0 cm /I Do Q";
+  const objs = ["<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R]/Count 1>>", "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>",
+    `<</Type/XObject/Subtype/Image/Width 1240/Height 1754/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n${jpg}\nendstream`, `<</Length ${draw.length}>>\nstream\n${draw}\nendstream`];
+  let out = "%PDF-1.4\n"; const off = objs.map((o, i) => { const at = out.length; out += `${i + 1} 0 obj\n${o}\nendobj\n`; return at; });
+  const x = out.length;
+  out += `xref\n0 6\n0000000000 65535 f \n${off.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+  return Uint8Array.from(out, c => c.charCodeAt(0));
+}
+async function pdfData(ref) {
+  if (ref.startsWith("data:")) return Uint8Array.from(atob(ref.split(",")[1]), c => c.charCodeAt(0));
+  const [, id, n] = ref.split(":"); let s = "";
+  for (let i = 0; i < +n; i++) s += (await fbStore().doc("files/" + id + "_" + i).get()).data().d;
+  return pdfData(s);
+}
+async function download(name, bytes, type) {
+  if (dl) { try { await dl.save({ filename: name, data: new Blob([bytes], { type }) }); return; } catch (e) { if (e.code === "declined") return; } }
+  const url = URL.createObjectURL(new Blob([bytes], { type })), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  if (window.claude) toast("لو التحميل مبدأش، سجل دخول Claude وافتح الصفحة تاني");
+}
+
+/* ===== الامتحانات ===== */
+function startQuiz(kind, qs, meta, secs) {
+  endQuiz();
+  quiz = { kind, qs, ...meta, ans: [], end: Date.now() + secs * 1000, over: false };
+  quiz.tick = setInterval(() => { const left = Math.max(0, Math.round((quiz.end - Date.now()) / 1000)), el = $("#clock"); if (el) el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); if (!left) finishQuiz(); }, 500);
+  route = { ...route, page: "quiz", s: meta.s, l: meta.l }; render(); window.scrollTo(0, 0);
+}
+function quizView() {
+  const q = quiz, secs = Math.max(0, Math.round((q.end - Date.now()) / 1000));
+  const qs = q.qs.map((x, i) => `<div class="q"><div class="ql"><div class="en">${i + 1}. ${esc(x.q)}</div><div class="ar">${esc(x.qa)}</div></div>
+   ${x.o.map((o, j) => { const mark = q.over ? (j === x.c ? "border-color:#2e7d46;background:#e3f2e6" : q.ans[i] === j ? "border-color:#a93a2a;background:#f8e3df" : "") : "";
+     return `<div class="ql"><label class="opt" style="${mark}"><input type="radio" name="q${i}" value="${j}" data-i="${i}" ${q.ans[i] === j ? "checked" : ""} ${q.over ? "disabled" : ""}><span>${esc(o)}</span></label><div class="ar">${esc(x.oa[j])}</div></div>`; }).join("")}</div>`).join("");
+  const head = q.over ? `<div class="card"><div class="score">${q.score}%</div><p style="text-align:center">${q.kind === "place" ? "مستواك: <b>" + level(q.score) + "</b>" : q.score >= 60 ? '<span class="ok">عديت الامتحان، المحاضرة اللي بعدها اتفتحت</span>' : '<span class="bad">محتاج 60% عشان تعدي، راجع وجرب تاني</span>'}</p>
+     <p class="row" style="justify-content:center"><button class="btn" data-act="go" data-p="${q.kind === "place" ? "level" : "subject"}" data-s="${q.s}">كمل</button></p></div>` : `<div class="timer">الوقت الباقي <span id="clock">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</span></div>`;
+  return head + `<div class="card">${qs}${q.over ? "" : `<p><button class="btn" data-act="finish">خلصت، طلع النتيجة</button></p>`}</div>`;
+}
+function finishQuiz() {
+  if (!quiz || quiz.over || !ME) return;
+  clearInterval(quiz.tick); quiz.over = true;
+  quiz.score = Math.round(quiz.qs.filter((x, i) => quiz.ans[i] === x.c).length / quiz.qs.length * 100);
+  if (quiz.kind === "place") ME.place[quiz.s] = quiz.score;
+  else { const p = ME.progress[quiz.l] ||= { spent: 0, first: Date.now() }; p.best = Math.max(p.best || 0, quiz.score); if (quiz.score >= 60 && p.hwDone && !p.done) { p.done = true; p.doneAt = Date.now(); } }
+  saveMe(); render(); window.scrollTo(0, 0);
+}
+
+/* ===== الترتيب ===== */
+async function loadRank() {
+  let list;
+  try { list = fb ? (ME ? (await fbStore().collection("board").get()).docs.map(d => d.data()) : null) : Object.values(LS.get("bidt_users", {})).map(u => ({ name: u.name, ...stats(u) })); }
+  catch { list = []; }
+  const el = $("#rank"); if (!el) return;
+  if (!list) { el.textContent = "سجل دخولك عشان تشوف الترتيب."; return; }
+  list.sort((a, b) => b.done - a.done || b.best - a.best);
+  const top = Math.max(0, ...list.map(x => x.best));
+  el.innerHTML = list.length ? `<div class="tw"><table><tr><th>الترتيب</th><th>الاسم</th><th>محاضرات خلصها</th><th>أعلى نسبة</th><th>المتوسط</th></tr>${list.map((u, i) => `<tr><td>${i + 1}</td><td>${esc(u.name)}</td><td>${+u.done}</td><td>${+u.best}%${top && u.best === top ? " 🏆" : ""}</td><td>${+u.avg}%</td></tr>`).join("")}</table></div>` : `<p class="mute">لسه محدش سجل.</p>`;
+}
+
+/* ===== لوحة الأدمن ===== */
+let ed = { s: "s0", m: 0, l: "" }, pdfNew = null;
+const opts = (a, sel) => a.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(sel) ? "selected" : ""}>${esc(t)}</option>`).join("");
+function adminView() {
+  const s = findSub(ed.s) || C.subjects[0]; ed.s = s.id; if (ed.m >= s.months.length) ed.m = 0;
+  const m = s.months[ed.m], raw = m.lectures.find(x => x.id === ed.l);
+  const l = raw ? full(s, raw) : { title: "", yt: "", pdf: "", mins: 20, words: [], hw: [], exam: [] };
+  const qBlock = i => { const q = l.exam[i] || { q: "", qa: "", o: ["", "", "", ""], oa: ["", "", "", ""], c: 0 };
+    return `<details class="card" ${i ? "" : "open"}><summary>سؤال ${i + 1}</summary><label>السؤال بالإنجليزي</label><input name="q${i}" dir="ltr" value="${esc(q.q)}"><label>الترجمة بالعربي</label><input name="qa${i}" value="${esc(q.qa)}">
+    ${[0, 1, 2, 3].map(j => `<div class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="radio" name="c${i}" value="${j}" ${q.c === j ? "checked" : ""} aria-label="الإجابة الصح"><input name="o${i}_${j}" dir="ltr" placeholder="Choice ${j + 1}" value="${esc(q.o[j])}"><input name="oa${i}_${j}" placeholder="ترجمته" value="${esc(q.oa[j])}"></div>`).join("")}<small class="mute">علم على الإجابة الصح</small></details>`; };
+  return `<div class="row" style="justify-content:space-between"><h2 style="margin:0">لوحة الأدمن</h2><button class="btn sm alt" data-act="adminOut">خروج من الأدمن</button></div>
+  ${!fb && !art ? `<p class="err">النشر مش متاح في العرض ده، فالتعديلات هتتحفظ على جهازك بس.</p>` : ""}${readOnly ? `<p class="err">حسابك مش صاحب المنصة، التعديل مقفول.</p>` : ""}
+  <div class="card"><h3>المحاضرات</h3><div class="row">
+   <div><label for="es">المادة</label><select id="es" data-ed="s">${opts(C.subjects.map(x => [x.id, x.name]), ed.s)}</select></div>
+   <div><label for="em">الشهر</label><select id="em" data-ed="m">${opts(s.months.map((_, i) => [i, monthName(i)]), ed.m)}</select></div>
+   <div style="flex:1;min-width:200px"><label for="el">المحاضرة</label><select id="el" data-ed="l"><option value="">+ محاضرة جديدة</option>${opts(m.lectures.map((x, i) => [x.id, (i + 1) + ". " + full(s, x).title]), ed.l)}</select></div></div>
+  <form data-form="lecture">
+   <label>اسم المحاضرة</label><input name="title" required value="${esc(l.title)}" dir="auto">
+   <label>لينك فيديو يوتيوب (اختياري)</label><input name="yt" dir="ltr" value="${esc(l.yt)}">
+   ${CLOUD ? `<label>أو ارفع فيديو من جهازك (أقصى 100 ميجا) ${l.video ? "- فيه فيديو مرفوع" : ""}</label><input type="file" id="vidFile" accept="video/*">${l.video ? `<label><input type="checkbox" name="rmvideo" style="width:auto"> امسح الفيديو من المحاضرة</label>` : ""}` : ""}
+   <label>الوقت المطلوب بالدقايق</label><input name="mins" type="number" min="1" value="${+l.mins}">
+   <label>كلمات السبورة (سطر لكل كلمة: English = عربي)</label><textarea name="words" rows="5" dir="ltr">${esc(l.words.map(w => w.join(" = ")).join("\n"))}</textarea>
+   <label>PDF ${l.pdf ? "(فيه ملف مرفوع)" : "(لو سيبته فاضي بيتعمل تلقائي)"}</label><input type="file" id="pdfFile" accept="application/pdf">
+   ${l.pdf ? `<label><input type="checkbox" name="rmpdf" style="width:auto"> امسح الملف المرفوع</label>` : ""}
+   <h3 style="margin-top:16px">الواجب</h3>${[0, 1, 2, 3, 4].map(i => `<div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><input name="h${i}" dir="auto" placeholder="سؤال ${i + 1}" value="${esc(l.hw[i]?.q)}"><input name="ha${i}" dir="auto" placeholder="الإجابة (اختياري)" value="${esc(l.hw[i]?.a)}"></div>`).join("")}
+   <h3 style="margin-top:16px">أسئلة الامتحان</h3>${[0, 1, 2, 3, 4].map(qBlock).join("")}
+   <div class="err"></div><p class="row"><button class="btn">${raw ? "احفظ التعديل" : "ضيف المحاضرة"}</button>${raw ? `<button type="button" class="btn red" data-act="del">امسح المحاضرة</button>` : ""}</p></form></div>
+  <div class="card"><h3>مادة أو شهر جديد</h3><form data-form="subject" class="row"><input name="name" required placeholder="Subject name in English" dir="ltr" pattern="[A-Za-z0-9 &\\-]+" style="flex:1"><button class="btn">ضيف مادة</button></form><p><button class="btn alt" data-act="addMonth">ضيف شهر لـ ${esc(s.name)}</button></p></div>
+  <div class="card"><h3>صحابي اللي سجلوا</h3><div id="students">بيحمل...</div></div>
+  <div class="card"><h3>كلمة سر الأدمن</h3><form data-form="pass" class="row"><input name="pass" type="password" minlength="6" required placeholder="كلمة سر جديدة" style="flex:1"><button class="btn">غيرها</button></form></div>
+  <div class="card"><h3>نسخة احتياطية</h3><button class="btn alt" data-act="export">نزل نسخة من المحتوى</button><label for="imp">رجع نسخة</label><input type="file" id="imp" accept=".json"></div>`;
+}
+async function adminAfter() {
+  let list;
+  try { list = fb ? (await fbStore().collection("users").get()).docs.map(d => blankUser(d.data())) : Object.values(LS.get("bidt_users", {})); } catch { list = []; }
+  const el = $("#students"); if (!el) return;
+  const title = id => { for (const s of C.subjects) { const l = flat(s).find(x => x.id === id); if (l) return s.name + ": " + full(s, l).title; } return null; };
+  el.innerHTML = list.length ? `<div class="tw"><table><tr><th>الاسم</th><th>التليفون</th><th>الجامعة</th><th>خلص ايه</th><th>إجمالي الوقت</th></tr>${list.map(u => { const d = Object.entries(u.progress || {}).filter(([, p]) => p.done).map(([id, p]) => [title(id), p.best]).filter(x => x[0]);
+    return `<tr><td>${esc(u.name)}</td><td dir="ltr">${esc(u.phone)}</td><td>${esc(u.uni)}</td><td><details><summary>${d.length} محاضرة</summary>${d.map(x => `<div dir="ltr">${esc(x[0])} (${+x[1]}%)</div>`).join("")}</details></td><td>${dur(u.total || 0)}</td></tr>`; }).join("")}</table></div>${fb ? "" : `<p class="mute">ده اللي سجلوا من الجهاز ده بس.</p>`}` : `<p class="mute">لسه محدش سجل.</p>`;
+}
+async function commit(mutate) {
+  if (!isAdmin) return false;
+  const next = JSON.parse(JSON.stringify(C)); mutate(next);
+  try { toast(await saveContent(next)); render(); return true; } catch (e) { toast(e.message); return false; }
+}
+const readFile = (f, how) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r["readAs" + how](f); });
+
+function uploadVideo(file, progress) {
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest(), body = new FormData();
+    body.append("file", file); body.append("upload_preset", CLOUD.preset);
+    x.open("POST", "https://api.cloudinary.com/v1_1/" + encodeURIComponent(CLOUD.name) + "/video/upload");
+    x.upload.onprogress = e => e.lengthComputable && progress(Math.round(e.loaded / e.total * 100));
+    x.onload = () => { try { const r = JSON.parse(x.responseText); r.secure_url ? ok(r.secure_url) : no(new Error("رفع الفيديو فشل: " + (r.error?.message || x.status))); } catch { no(new Error("رفع الفيديو فشل")); } };
+    x.onerror = () => no(new Error("النت قطع أثناء رفع الفيديو"));
+    x.send(body);
+  });
+}
+
+/* ===== الأحداث ===== */
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const d = b.dataset, a = d.act;
+  if (a === "go") return go(d.p, { s: d.s });
+  if (a === "logout") return logout();
+  if (a === "open") { if (need()) return; if (d.open !== "1") return toast("مقفولة 🔒 خلص اللي قبلها وعدي امتحانها"); const p = ME.progress[d.l] ||= { spent: 0, first: Date.now() }; p.first ||= Date.now(); saveMe(); return go("lecture", { s: d.s, l: d.l }); }
+  if (a === "replay") { board.t = 0; board.paused = false; return; }
+  if (a === "pause") { board.paused = !board.paused; return; }
+  if (a === "pdf") { const s = findSub(route.s), l = full(s, flat(s).find(x => x.id === route.l)); try { return await download("lecture-" + l.id + ".pdf", l.pdf ? await pdfData(l.pdf) : makePDF(l, s.name), "application/pdf"); } catch { return toast("الملف متحملش، جرب تاني"); } }
+  if (a === "exam") { const s = findSub(route.s), l = full(s, flat(s).find(x => x.id === route.l)); return startQuiz("exam", l.exam, { s: s.id, l: l.id }, Math.max(1, l.exam.length) * 60); }
+  if (a === "place") { if (need()) return; const s = findSub(d.s), list = terms(s.name); return startQuiz("place", Array.from({ length: 10 }, (_, i) => mcq(list, i + 2, i + 1)), { s: s.id }, 600); }
+  if (a === "finish") return finishQuiz();
+  if (a === "copy") { const i = $("#link"); try { await navigator.clipboard.writeText(i.value); toast("اللينك اتنسخ"); } catch { i.select(); toast("حدد اللينك وانسخه"); } return; }
+  if (a === "adminOut") { isAdmin = false; SS.set("bidt_admin", null); if (fb) { fb.auth().signOut(); ME = null; } return go("home"); }
+  if (a === "del") { if (b.textContent !== "دوس تاني للتأكيد") { b.textContent = "دوس تاني للتأكيد"; return; } const id = ed.l; ed.l = ""; return commit(n => { const m = n.subjects.find(s => s.id === ed.s).months[ed.m]; m.lectures = m.lectures.filter(x => x.id !== id); }); }
+  if (a === "addMonth") return commit(n => n.subjects.find(s => s.id === ed.s).months.push({ id: uid(), lectures: [] }));
+  if (a === "export") return download("bidt-content.json", new TextEncoder().encode(JSON.stringify(C)), "application/json");
+});
+document.addEventListener("change", async e => {
+  const t = e.target;
+  if (quiz && !quiz.over && t.dataset.i != null) { quiz.ans[+t.dataset.i] = +t.value; return; }
+  if (t.dataset.ed) { const k = t.dataset.ed; ed[k] = k === "m" ? +t.value : t.value; if (k !== "l") ed.l = ""; if (k === "s") ed.m = 0; return render(); }
+  if (t.id === "imp" && t.files[0]) { try { const j = JSON.parse(await readFile(t.files[0], "Text")); if (!Array.isArray(j.subjects) || !j.subjects.every(s => Array.isArray(s.months))) throw 0; await commit(n => Object.assign(n, { subjects: j.subjects })); } catch { toast("الملف مش نسخة صحيحة"); } }
+});
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, v = Object.fromEntries(new FormData(f)), kind = f.dataset.form, err = m => { const x = $(".err", f); x ? x.textContent = m : toast(m); };
+  try {
+    if (FIREBASE && !fb) return err("لسه بيتصل بالسيرفر، استنى ثانية وجرب تاني");
+    if (kind === "register" || kind === "login") {
+      v.phone = v.phone.replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
+      if (!/^\d{8,15}$/.test(v.phone)) return err("اكتب رقم تليفون صحيح");
+      if (kind === "register") { if (v.name.trim().split(/\s+/).length < 3) return err("اكتب اسمك الثلاثي"); await register({ ...v, name: v.name.trim() }); } else await login(v.phone, v.pass);
+      return go("subjects");
+    }
+    if (kind === "admin") {
+      if (v.user !== "Mohamed") return err("البيانات غلط");
+      if (fb) { await fb.auth().signInWithEmailAndPassword(ADMIN_EMAIL, v.pass); ME = null; }
+      else if (await sha(v.pass) !== (C.adminHash || await sha("123456"))) return err("البيانات غلط");
+      isAdmin = true; SS.set("bidt_admin", 1); return render();
+    }
+    if (kind === "hw") { const p = ME.progress[route.l] ||= { spent: 0, first: Date.now() }; p.hw = [0, 1, 2, 3, 4].map(i => v["h" + i]).filter(x => x != null); p.hwDone = true; if (p.best >= 60 && !p.done) p.done = true; await saveMe(); toast("الواجب اتسلم"); return render(); }
+    if (kind === "subject") { if (C.subjects.some(s => s.name.toLowerCase() === v.name.trim().toLowerCase())) return toast("المادة موجودة"); return await commit(n => n.subjects.push({ id: uid(), name: v.name.trim(), months: [0, 1, 2].map(() => ({ id: uid(), lectures: [] })) })); }
+    if (kind === "pass") { if (fb) { await fb.auth().currentUser.updatePassword(v.pass); return toast("كلمة السر اتغيرت"); } const h = await sha(v.pass); return await commit(n => n.adminHash = h); }
+    if (kind === "lecture") {
+      const s = findSub(ed.s), old = s.months[ed.m].lectures.find(x => x.id === ed.l);
+      const exam = [0, 1, 2, 3, 4].filter(i => v["q" + i].trim()).map(i => ({ q: v["q" + i].trim(), qa: v["qa" + i], o: [0, 1, 2, 3].map(j => v[`o${i}_${j}`].trim()), oa: [0, 1, 2, 3].map(j => v[`oa${i}_${j}`]), c: +(v["c" + i] || 0) }));
+      if (!exam.length) return err("اكتب سؤال امتحان واحد على الأقل");
+      if (exam.some(q => q.o.some(o => !o))) return err("كل سؤال لازم له 4 اختيارات");
+      const lec = { id: old?.id || uid(), title: v.title.trim(), yt: v.yt.trim(), mins: Math.max(1, +v.mins || 20), pdf: v.rmpdf ? "" : old ? full(s, old).pdf : "",
+        words: v.words.split("\n").map(x => x.split("=").map(y => y.trim())).filter(x => x[0]).map(x => [x[0], x[1] || ""]),
+        hw: [0, 1, 2, 3, 4].filter(i => v["h" + i].trim()).map(i => ({ q: v["h" + i].trim(), a: v["ha" + i].trim() })), exam };
+      if (lec.yt && !ytId(lec.yt)) return err("لينك اليوتيوب مش مظبوط");
+      lec.video = v.rmvideo ? "" : (old && full(s, old).video) || "";
+      const vid = $("#vidFile")?.files[0];
+      if (vid) {
+        if (vid.size > 100 * 1048576) return err("الفيديو أكبر من 100 ميجا، صغره الأول");
+        const btn = $("button.btn", f); btn.disabled = true;
+        try { lec.video = await uploadVideo(vid, p => btn.textContent = "بيرفع الفيديو " + p + "%"); }
+        catch (x) { btn.disabled = false; btn.textContent = "جرب تاني"; return err(x.message); }
+      }
+      const file = $("#pdfFile").files[0];
+      if (file) {
+        const limit = fb ? 5 : 2;
+        if (file.type !== "application/pdf" || file.size > limit * 1048576) return err("لازم PDF أصغر من " + limit + " ميجا");
+        const data = await readFile(file, "DataURL");
+        if (fb) { const id = uid(), n = Math.ceil(data.length / 700000); for (let i = 0; i < n; i++) await fbStore().doc(`files/${id}_${i}`).set({ d: data.slice(i * 700000, (i + 1) * 700000) }); lec.pdf = `fs:${id}:${n}`; }
+        else lec.pdf = data;
+      }
+      const prev = ed.l; ed.l = lec.id;
+      const ok = await commit(n => { const a = n.subjects.find(x => x.id === ed.s).months[ed.m].lectures, i = a.findIndex(x => x.id === lec.id); i < 0 ? a.push(lec) : a[i] = lec; });
+      if (!ok) ed.l = prev;
+    }
+  } catch (x) {
+    const map = { "auth/email-already-in-use": "الرقم ده متسجل قبل كده", "auth/invalid-credential": "البيانات غلط", "auth/wrong-password": "البيانات غلط", "auth/user-not-found": "البيانات غلط", "auth/requires-recent-login": "اخرج وادخل تاني وبعدين غيرها" };
+    err(map[x.code] || x.message || "حصلت مشكلة");
+  }
+});
+
+/* ===== حساب الوقت (بيتحسب والصفحة ظاهرة) ===== */
+let ticks = 0;
+setInterval(() => {
+  if (!ME || document.hidden) return;
+  ME.total += 1; ticks++;
+  if ((route.page === "lecture" || (route.page === "quiz" && quiz?.kind === "exam" && !quiz.over)) && route.l) {
+    const p = ME.progress[route.l];
+    if (p && !p.done) { p.spent = (p.spent || 0) + 1; const el = $("#spent"); if (el) el.textContent = dur(p.spent); }
+  }
+  const t = $("#total"); if (t) t.textContent = dur(ME.total);
+  if (ticks % (fb ? 30 : 5) === 0) saveMe();
+}, 1000);
+addEventListener("pagehide", () => saveMe());
+
+/* ===== البداية ===== */
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); }); }
+async function boot() {
+  document.documentElement.lang = "ar";
+  if (route.page === "quiz") route = { page: "subjects" };
+  isAdmin = !!SS.get("bidt_admin");
+  if (!FIREBASE) {
+    const local = LS.get("bidt_content", null); if (local && !window.claude && local.v > C.v) C = local;
+    const cur = LS.get("bidt_current", null), u = cur && LS.get("bidt_users", {})[cur];
+    if (u) { ME = blankUser(u); if (!SS.get("bidt_seen")) { ME.log.push(Date.now()); SS.set("bidt_seen", 1); saveMe(); } }
+  }
+  render();
+  if (FIREBASE) {
+    try {
+      for (const p of ["app", "auth", "firestore"]) await loadScript(`https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-${p}-compat.js`);
+      firebase.initializeApp(FIREBASE); fb = firebase;
+      fbStore().doc("content/main").onSnapshot(s => { if (s.exists) { C = JSON.parse(s.data().json); if (!quiz && route.page !== "admin" && !$("main input:focus")) render(); } }, () => toast("مش قادر أحمل المحتوى"));
+      const off = fb.auth().onAuthStateChanged(async user => {
+        off(); isAdmin = user?.email === ADMIN_EMAIL;
+        if (user && !isAdmin) { const s = await fbStore().doc("users/" + user.uid).get(); if (s.exists) { ME = blankUser(s.data()); startSession(); saveMe(); } }
+        render();
+      });
+    } catch { toast("السيرفر مش متوصل، راجع الإعدادات"); }
+  } else if (window.claude?.use) {
+    window.claude.use("artifact").then(a => { art = a; if (route.page === "admin") render(); });
+    window.claude.use("downloads").then(d => dl = d);
+  }
+}
+boot();
+</script>
+
+</body></html>
