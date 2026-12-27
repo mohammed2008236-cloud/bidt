@@ -369,8 +369,8 @@ function startBoard() {
     if (!cv.isConnected) return;
     if (!board.paused && board.last) board.t += Math.min(.1, (now - board.last) / 1000);
     board.last = now;
-    const i = Math.min(board.words.length - 1, Math.floor(board.t / 5)), t = i === board.words.length - 1 ? Math.min(4.9, board.t - i * 5) : board.t - i * 5;
-    const [en, ar] = board.words[i];
+    const D = board.words.some(w => w[2]) ? 10 : 5, i = Math.min(board.words.length - 1, Math.floor(board.t / D)), t = i === board.words.length - 1 ? Math.min(D - .1, board.t - i * D) : board.t - i * D;
+    const [en, ar, note] = board.words[i];
     g.fillStyle = "#fff"; g.fillRect(0, 0, 800, 450);
     g.fillStyle = "#999"; g.font = "18px sans-serif"; g.textAlign = "left"; g.direction = "ltr"; g.fillText((i + 1) + " / " + board.words.length, 20, 30);
     const line = (text, y, size, from, len, rtl) => {
@@ -381,8 +381,8 @@ function startBoard() {
       g.fillStyle = "#111"; g.direction = rtl ? "rtl" : "ltr"; g.textAlign = "center"; g.fillText(text, 400, y); g.restore();
       return k > 0 && k < 1 ? [rtl ? x + w * (1 - k) : x + w * k, y - size / 4 + Math.sin(t * 22) * size / 6] : null;
     };
-    const a = line(en, 180, 72, .2, 1.6, false), b = line(ar, 310, 48, 2, 1.3, true), p = a || b;
-    if (t > 1.9) { g.strokeStyle = "#D9A441"; g.lineWidth = 5; g.beginPath(); g.moveTo(250, 220); g.lineTo(550, 220); g.stroke(); }
+    const a = line(en, 150, 72, .2, 1.6, false), b = line(ar, 270, 48, 2, 1.3, true), c = note ? line(note, 380, 28, 3.6, 3, true) : null, p = a || b || c;
+    if (t > 1.9) { g.strokeStyle = "#D9A441"; g.lineWidth = 5; g.beginPath(); g.moveTo(250, 190); g.lineTo(550, 190); g.stroke(); }
     if (p) hand(g, p[0], p[1]);
     anim = requestAnimationFrame(frame);
   };
@@ -399,7 +399,7 @@ function hand(g, x, y) {
 
 /* ===== PDF ===== */
 function makePDF(l, subject) {
-  const lines = [[subject + " - " + l.title, 40, 1], ["المصطلحات", 30, 1], ...l.words.map(w => [w[0] + "  =  " + w[1], 26]), ["الواجب", 30, 1], ...l.hw.map((h, i) => [(i + 1) + ") " + h.q, 22])];
+  const lines = [[subject + " - " + l.title, 40, 1], ["المصطلحات", 30, 1], ...l.words.flatMap(w => [[w[0] + "  =  " + w[1], 26], ...(w[2] ? [[w[2], 20]] : [])]), ["الواجب", 30, 1], ...l.hw.map((h, i) => [(i + 1) + ") " + h.q, 22])];
   const cv = document.createElement("canvas"); cv.width = 1240; cv.height = 1754; const g = cv.getContext("2d");
   g.fillStyle = "#fff"; g.fillRect(0, 0, 1240, 1754); g.fillStyle = "#2B1A0A"; g.textAlign = "center";
   let y = 110;
@@ -486,12 +486,16 @@ function adminView() {
    <div><label for="es">المادة</label><select id="es" data-ed="s">${opts(C.subjects.map(x => [x.id, x.name]), ed.s)}</select></div>
    <div><label for="em">الشهر</label><select id="em" data-ed="m">${opts(s.months.map((_, i) => [i, monthName(i)]), ed.m)}</select></div>
    <div style="flex:1;min-width:200px"><label for="el">المحاضرة</label><select id="el" data-ed="l"><option value="">+ محاضرة جديدة</option>${opts(m.lectures.map((x, i) => [x.id, (i + 1) + ". " + full(s, x).title]), ed.l)}</select></div></div>
+  ${raw ? "" : `<div class="card" style="border:2px solid var(--gold)"><h3>اعمل المحاضرة من الـ PDF</h3>
+   <label for="gkey">مفتاح Gemini (بيتحفظ على جهازك ده بس)</label><input id="gkey" type="password" dir="ltr" value="${esc(LS.get("bidt_gkey", ""))}">
+   <label for="autoPdf">ملف PDF المحاضرة</label><input type="file" id="autoPdf" accept="application/pdf">
+   <p><button type="button" class="btn" data-act="gen">جهز المحاضرة</button></p><div id="genMsg" role="status"></div></div>`}
   <form data-form="lecture">
    <label>اسم المحاضرة</label><input name="title" required value="${esc(l.title)}" dir="auto">
    <label>لينك فيديو يوتيوب (اختياري)</label><input name="yt" dir="ltr" value="${esc(l.yt)}">
    ${CLOUD ? `<label>أو ارفع فيديو من جهازك (أقصى 100 ميجا) ${l.video ? "- فيه فيديو مرفوع" : ""}</label><input type="file" id="vidFile" accept="video/*">${l.video ? `<label><input type="checkbox" name="rmvideo" style="width:auto"> امسح الفيديو من المحاضرة</label>` : ""}` : ""}
    <label>الوقت المطلوب بالدقايق</label><input name="mins" type="number" min="1" value="${+l.mins}">
-   <label>كلمات السبورة (سطر لكل كلمة: English = عربي)</label><textarea name="words" rows="5" dir="ltr">${esc(l.words.map(w => w.join(" = ")).join("\n"))}</textarea>
+   <label>كلمات السبورة (سطر لكل كلمة: English = عربي = شرح)</label><textarea name="words" rows="5" dir="ltr">${esc(l.words.map(w => w.filter(Boolean).join(" = ")).join("\n"))}</textarea>
    <label>PDF ${l.pdf ? "(فيه ملف مرفوع)" : "(لو سيبته فاضي بيتعمل تلقائي)"}</label><input type="file" id="pdfFile" accept="application/pdf">
    ${l.pdf ? `<label><input type="checkbox" name="rmpdf" style="width:auto"> امسح الملف المرفوع</label>` : ""}
    <h3 style="margin-top:16px">الواجب</h3>${[0, 1, 2, 3, 4].map(i => `<div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><input name="h${i}" dir="auto" placeholder="سؤال ${i + 1}" value="${esc(l.hw[i]?.q)}"><input name="ha${i}" dir="auto" placeholder="الإجابة (اختياري)" value="${esc(l.hw[i]?.a)}"></div>`).join("")}
@@ -529,6 +533,39 @@ function uploadVideo(file, progress) {
   });
 }
 
+/* ===== توليد المحاضرة من PDF ===== */
+const PROMPT = `You prepare a lecture for first-year Egyptian university students from the attached PDF. Use only what is in the PDF. Return JSON only:
+{"title": "English title", "words": [{"en": "key term", "ar": "Arabic translation", "note": "one short simple explanation in Egyptian Arabic, under 70 characters"}], "hw": [{"q": "question in English", "a": "short answer"}], "exam": [{"q": "MCQ in English", "qa": "Arabic translation", "o": ["4 English choices"], "oa": ["4 Arabic translations"], "c": 0}]}
+Exactly 8 words ordered as the lecture explains them, 5 hw, 5 exam. "c" is the 0-based index of the only correct choice; vary its position.`;
+async function generate(btn) {
+  const key = $("#gkey").value.trim(), file = $("#autoPdf").files[0], msg = $("#genMsg"), form = $("form[data-form=lecture]");
+  const say = (t, bad) => { msg.textContent = t; msg.className = bad ? "err" : "ok"; };
+  if (!key) return say("الصق مفتاح Gemini الأول", true);
+  if (!file) return say("اختار ملف PDF", true);
+  if (file.type !== "application/pdf" || file.size > 15 * 1048576) return say("لازم PDF أصغر من 15 ميجا", true);
+  LS.set("bidt_gkey", key); btn.disabled = true; say("بقرا الملف وبجهز المحاضرة، استنى دقيقة...");
+  try {
+    const data = (await readFile(file, "DataURL")).split(",")[1];
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", { method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "application/pdf", data } }, { text: PROMPT }] }], generationConfig: { responseMimeType: "application/json" } }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(r.status === 429 ? "خلصت الحد المجاني دلوقتي، جرب بعدين" : "Gemini رفض الطلب: " + (j.error?.message || r.status));
+    const L = JSON.parse(j.candidates[0].content.parts.map(p => p.text || "").join("").replace(/^```(json)?|```$/g, "").trim());
+    if (!L.words?.length || !L.exam?.length) throw new Error("الرد ناقص، دوس تاني");
+    const put = (n, v) => { form.elements[n].value = String(v ?? ""); };
+    put("title", L.title);
+    put("words", L.words.map(w => [w.en, w.ar, w.note].map(x => String(x ?? "").replace(/[=\n]/g, " ")).join(" = ")).join("\n"));
+    [0, 1, 2, 3, 4].forEach(i => { const h = L.hw?.[i] || {}, q = L.exam[i] || {}; put("h" + i, h.q); put("ha" + i, h.a); put("q" + i, q.q); put("qa" + i, q.qa);
+      [0, 1, 2, 3].forEach(k => { put(`o${i}_${k}`, q.o?.[k]); put(`oa${i}_${k}`, q.oa?.[k]); }); const c = form.querySelector(`[name=c${i}][value="${+q.c || 0}"]`); if (c) c.checked = true; });
+    let note = "جاهزة. راجع الأسئلة والإجابات تحت، وبعدين دوس ضيف المحاضرة.";
+    if (file.size <= 5 * 1048576) { const t = new DataTransfer(); t.items.add(file); $("#pdfFile").files = t.files; }
+    else note += " الملف أكبر من 5 ميجا فمش هيترفق للتحميل.";
+    say(note);
+  } catch (e) { say(e.message || "حصلت مشكلة، جرب تاني", true); }
+  btn.disabled = false;
+}
+
 /* ===== الأحداث ===== */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
@@ -542,6 +579,7 @@ document.addEventListener("click", async e => {
   if (a === "exam") { const s = findSub(route.s), l = full(s, flat(s).find(x => x.id === route.l)); return startQuiz("exam", l.exam, { s: s.id, l: l.id }, Math.max(1, l.exam.length) * 60); }
   if (a === "place") { if (need()) return; const s = findSub(d.s), list = terms(s.name); return startQuiz("place", Array.from({ length: 10 }, (_, i) => mcq(list, i + 2, i + 1)), { s: s.id }, 600); }
   if (a === "finish") return finishQuiz();
+  if (a === "gen") return generate(b);
   if (a === "copy") { const i = $("#link"); try { await navigator.clipboard.writeText(i.value); toast("اللينك اتنسخ"); } catch { i.select(); toast("حدد اللينك وانسخه"); } return; }
   if (a === "adminOut") { isAdmin = false; SS.set("bidt_admin", null); if (fb) { fb.auth().signOut(); ME = null; } return go("home"); }
   if (a === "del") { if (b.textContent !== "دوس تاني للتأكيد") { b.textContent = "دوس تاني للتأكيد"; return; } const id = ed.l; ed.l = ""; return commit(n => { const m = n.subjects.find(s => s.id === ed.s).months[ed.m]; m.lectures = m.lectures.filter(x => x.id !== id); }); }
@@ -580,7 +618,7 @@ document.addEventListener("submit", async e => {
       if (!exam.length) return err("اكتب سؤال امتحان واحد على الأقل");
       if (exam.some(q => q.o.some(o => !o))) return err("كل سؤال لازم له 4 اختيارات");
       const lec = { id: old?.id || uid(), title: v.title.trim(), yt: v.yt.trim(), mins: Math.max(1, +v.mins || 20), pdf: v.rmpdf ? "" : old ? full(s, old).pdf : "",
-        words: v.words.split("\n").map(x => x.split("=").map(y => y.trim())).filter(x => x[0]).map(x => [x[0], x[1] || ""]),
+        words: v.words.split("\n").map(x => x.split("=").map(y => y.trim())).filter(x => x[0]).map(x => [x[0], x[1] || "", x.slice(2).join("=")]),
         hw: [0, 1, 2, 3, 4].filter(i => v["h" + i].trim()).map(i => ({ q: v["h" + i].trim(), a: v["ha" + i].trim() })), exam };
       if (lec.yt && !ytId(lec.yt)) return err("لينك اليوتيوب مش مظبوط");
       lec.video = v.rmvideo ? "" : (old && full(s, old).video) || "";
